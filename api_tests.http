@@ -1,0 +1,299 @@
+### Movies Review API Tests
+
+### Variables
+@base_url = http://localhost:8001/api/v1
+@auth_token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZXhwIjoxNzY0NTI5NzczfQ.sbvcXPCpctMdVUMbQfJfUoPXr348gv900kRMKE0qZMg
+
+### Health Check
+GET http://localhost:8001/health
+
+### Root endpoint
+GET http://localhost:8001/
+
+### ================================
+### Authentication Tests
+### ================================
+
+### Register new user
+POST {{base_url}}/user/register
+Content-Type: application/json
+
+{
+  "username": "testuser2",
+  "email": "test2@example.com",
+  "password": "password123",
+  "age": 25,
+  "city": "Moscow"
+}
+
+### Login user
+POST {{base_url}}/user/auth
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "password123"
+}
+
+### ================================
+### Movie Tests (Public)
+### ================================
+
+### Get movie by ID
+GET {{base_url}}/movie/1
+
+### Get recommended movies by IDs
+GET {{base_url}}/movie/select/?ids=1&ids=2&ids=3
+
+### Get similar movies
+GET {{base_url}}/movie/similar/1
+
+### ================================
+### Movie Tests (Authenticated)
+### ================================
+
+### Add movie to favorites and watched
+POST {{base_url}}/movie/1?actions=make_favorite&actions=make_watched
+Authorization: Bearer {{auth_token}}
+
+### Get favorite movies
+GET {{base_url}}/movie/favorite
+Authorization: Bearer {{auth_token}}
+
+### Get watched movies
+GET {{base_url}}/movie/watched
+Authorization: Bearer {{auth_token}}
+
+### ================================
+### Review Tests
+### ================================
+
+### Get review by ID (public)
+GET {{base_url}}/review/1
+
+### Create review for movie (requires auth + watched)
+POST {{base_url}}/review/1
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "review_text": "This is an amazing movie! Great plot and excellent acting. Highly recommend to everyone."
+}
+
+### Rate a review (requires auth + watched movie)
+GET {{base_url}}/review/rate/1?rate=8.5
+Authorization: Bearer {{auth_token}}
+
+### ================================
+### Comment Tests
+### ================================
+
+### Get comment by ID (public)
+GET {{base_url}}/comment/1
+
+### Create comment for movie (requires auth + watched)
+POST {{base_url}}/comment/1
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "text": "I really enjoyed this movie. The cinematography was outstanding!"
+}
+
+### Rate a comment (requires auth + watched movie)
+GET {{base_url}}/comment/rate/1?rate=9.0
+Authorization: Bearer {{auth_token}}
+
+### ================================
+### Error Cases Tests
+### ================================
+
+### Try to access protected endpoint without auth
+GET {{base_url}}/movie/favorite
+
+### Try to register with existing username (should fail)
+POST {{base_url}}/user/register
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "email": "another@example.com",
+  "password": "password123"
+}
+
+### Try to create review without watching movie
+POST {{base_url}}/review/999
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "review_text": "This should fail because I haven't watched this movie."
+}
+
+### Try invalid rating
+GET {{base_url}}/review/rate/1?rate=15.0
+Authorization: Bearer {{auth_token}}
+
+### Try to rate non-existent review
+GET {{base_url}}/review/rate/999?rate=5.0
+Authorization: Bearer {{auth_token}}
+
+### ================================
+### Bulk Test Data Setup
+### ================================
+
+### Register multiple test users
+POST {{base_url}}/user/register
+Content-Type: application/json
+
+{
+  "username": "user1",
+  "email": "user1@example.com",
+  "password": "password123",
+  "age": 30,
+  "city": "Saint Petersburg"
+}
+
+###
+POST {{base_url}}/user/register
+Content-Type: application/json
+
+{
+  "username": "user2",
+  "email": "user2@example.com",
+  "password": "password123",
+  "age": 22,
+  "city": "Kazan"
+}
+
+### Login as user1
+POST {{base_url}}/user/auth
+Content-Type: application/json
+
+{
+  "username": "user1",
+  "password": "password123"
+}
+
+### Setup: Mark movie as watched for user1 (use token from login above)
+POST {{base_url}}/movie/1?actions=make_watched
+Authorization: Bearer {{auth_token}}
+
+### Create review as user1
+POST {{base_url}}/review/1
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "review_text": "Fantastic movie with great storytelling. The characters are well-developed and the plot keeps you engaged throughout."
+}
+
+### Create comment as user1
+POST {{base_url}}/comment/1
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "text": "The soundtrack of this movie is incredible. It perfectly complements the emotional scenes."
+}
+
+### ================================
+### Advanced Scenarios
+### ================================
+
+### Test movie actions with single action
+POST {{base_url}}/movie/2?actions=make_favorite
+Authorization: Bearer {{auth_token}}
+
+### Test movie actions with invalid action (should fail)
+POST {{base_url}}/movie/2?actions=invalid_action
+Authorization: Bearer {{auth_token}}
+
+### Test recommendations with empty list (should fail)
+GET {{base_url}}/movie/select/
+
+### Test getting non-existent movie (should return 404)
+GET {{base_url}}/movie/99999
+
+### Test creating review for non-existent movie
+POST {{base_url}}/review/99999
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "review_text": "This should fail because movie doesn't exist."
+}
+
+### ================================
+### Rating Edge Cases
+### ================================
+
+### Test minimum valid rating
+GET {{base_url}}/review/rate/1?rate=1.0
+Authorization: Bearer {{auth_token}}
+
+### Test maximum valid rating
+GET {{base_url}}/review/rate/1?rate=10.0
+Authorization: Bearer {{auth_token}}
+
+### Test rating below minimum (should fail)
+GET {{base_url}}/review/rate/1?rate=0.5
+Authorization: Bearer {{auth_token}}
+
+### Test rating above maximum (should fail)
+GET {{base_url}}/review/rate/1?rate=10.5
+Authorization: Bearer {{auth_token}}
+
+### ================================
+### Authentication Edge Cases
+### ================================
+
+### Try to use invalid JWT token
+GET {{base_url}}/movie/favorite
+Authorization: Bearer invalid.jwt.token
+
+### Try to use expired token (manually set expired token)
+GET {{base_url}}/movie/favorite
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImV4cCI6MTY5OTk5OTk5OX0.expired
+
+### ================================
+### Content Validation Tests
+### ================================
+
+### Register with invalid email format (should fail)
+POST {{base_url}}/user/register
+Content-Type: application/json
+
+{
+  "username": "baduser",
+  "email": "not-an-email",
+  "password": "password123"
+}
+
+### Register with too short password (should fail)
+POST {{base_url}}/user/register
+Content-Type: application/json
+
+{
+  "username": "shortpass",
+  "email": "short@example.com",
+  "password": "123"
+}
+
+### Create empty review (should fail)
+POST {{base_url}}/review/1
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "review_text": ""
+}
+
+### Create empty comment (should fail)
+POST {{base_url}}/comment/1
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "text": ""
+}

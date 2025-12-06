@@ -1,0 +1,54 @@
+database:
+  host: "127.0.0.1"
+  port: 5432
+  name: "movie_reviews"
+  user: "admin"
+  password: "admin123"
+  echo: false
+
+redis:
+  host: "127.0.0.1"
+  port: 6379
+  db: 0
+  password: null
+  decode_responses: true
+
+jwt:
+  secret_key: "your-secret-key-change-this-in-production"
+  algorithm: "HS256"
+  access_token_expire_minutes: 30
+  refresh_token_expire_days: 7
+
+app:
+  title: "Movies Review API"
+  description: "API for movie reviews and ratings"
+  version: "1.0.0"
+  debug: true
+  host: "0.0.0.0"
+  port: 8001
+
+rating:
+  min_rating: 1.0
+  max_rating: 10.0
+
+pagination:
+  default_page_size: 10
+  max_page_size: 100
+
+recommendations:
+  max_recommendations: 10
+  fallback_to_random: true
+
+security:
+  password_min_length: 8
+  bcrypt_rounds: 12
+
+cors:
+  origins:
+    - "http://localhost:3000"
+    - "http://localhost:8080"
+  allow_credentials: true
+  allow_methods:
+    - "*"
+  allow_headers:
+    - "*"

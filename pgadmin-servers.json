@@ -1,0 +1,16 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Movies Review DB",
+      "Group": "Development",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "movies_review",
+      "Username": "admin",
+      "Password": "admin123",
+      "SSLMode": "prefer",
+      "Favorite": true,
+      "Comment": "Movies Review API Database"
+    }
+  }
+}
